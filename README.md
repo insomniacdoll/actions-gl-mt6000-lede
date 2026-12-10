@@ -12,7 +12,13 @@ Each successful workflow run also provides two artifacts. `OpenWrt_firmware_…`
 
 GitHub Actions is scheduled to build every Thursday at 00:00 UTC (08:00 in Shanghai). To start a build manually, open **Actions → Build OpenWrt**, choose **Run workflow**, select `master`, and confirm. [Build workflow](https://github.com/insomniacdoll/actions-gl-mt6000-lede/actions/workflows/build-openwrt.yml)
 
-Each run fetches the latest LEDE `master` and updates the package feeds. LuCI tracks `openwrt-25.12`, and the official PassWall packages feed tracks `main`. After `make defconfig`, the workflow checks that the selected LuCI apps and proxy cores are still built into the image. It publishes a release only after finding a nonempty GL-MT6000 sysupgrade image.
+Each run fetches the latest LEDE `master` and updates the package feeds. LuCI tracks `openwrt-25.12`, and the official PassWall packages feed tracks `main`. The workflow checks the resolved configuration after `make defconfig`, then verifies the network packages in the GL-MT6000 manifest before uploading the firmware. The firmware directory includes the resolved `config.full` alongside `config.buildinfo`.
+
+## Firewall and per-device limits
+
+The profile uses firewall4 and nftables for PassWall2 transparent proxying. It retains ipset support for existing DNS rules. After upgrading with saved settings, check that PassWall2 prefers nftables and enable only one transparent proxy at a time.
+
+HQoS replaces the old QoS service and starts disabled on a fresh install. Use `hqos status` to check which backend is available. The MediaTek backend requires the kernel's `/sys/kernel/debug/hnat/hqos_clients` interface and active native PPE offload. Disable hardware flow offloading before using the CPU backend. Recreate any old QoS limits in HQoS and test them with a single client first.
 
 ## Customize a build
 
